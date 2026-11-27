@@ -10,7 +10,7 @@ export function metalMaterial(metalId) {
   const m = getMetal(metalId);
   const mat = new MeshPhysicalMaterial({
     name: `metal:${m.id}`,
-    color: new Color(m.color),
+    color: new Color(m.f0 || m.color),
     metalness: m.metalness,
     roughness: m.roughness,
     clearcoat: 0.25,

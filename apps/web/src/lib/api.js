@@ -4,6 +4,7 @@ export class ApiError extends Error {
 }
 
 async function request(method, path, body, opts = {}) {
+  if (__PREVIEW__) { const { mockRequest } = await import('../preview/mockApi.js'); return mockRequest(method, path, body); }
   const init = { method, credentials: 'same-origin', headers: {} };
   if (body instanceof FormData) init.body = body;
   else if (body !== undefined) { init.headers['content-type'] = 'application/json'; init.body = JSON.stringify(body); }

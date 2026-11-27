@@ -2,8 +2,10 @@
 
 Customers describe a piece of jewellery, see it in 3D and AR at real size, and request a quote. Staff price it from the 3D metal weight, a manager approves, the customer pays an advance through Razorpay, and the piece goes to 3D printing and casting from the exported files. Includes the **Scorpling** sub-brand for iced-out jewellery at `/scorpling`.
 
+The customer side is a light-only website: the home page's 3D jewel reshapes as the visitor types, the studio is a two-step configurator built for phones first (320 px and up), and the staff console sits behind **Staff login** in the footer.
+
 ```
-apps/web        React 18 + Vite — customer studio, tracking & payment page, staff console
+apps/web        React 18 + Vite — website, design studio, tracking & payment page, staff console
 apps/api        Node 22 + Express + PostgreSQL — auth, roles, quotes, pricing, payments, AI image proxy
 packages/engine Procedural jewellery geometry in mm, volume→weight, STL/3MF/OBJ/GLB exporters
 deploy          Docker Compose (Caddy HTTPS + app + Postgres), deploy.sh, backups, DEPLOY.md
@@ -27,7 +29,17 @@ See **[deploy/DEPLOY.md](deploy/DEPLOY.md)** — Hostinger VPS, one command.
 
 ## How the pieces fit
 
-**Customer studio** (`/`, `/scorpling`): piece → description + metal + stone + reference photos → 3 generated 3D options with live sliders, weight, AR and optional AI concept images → contact & address (PIN auto-fill) → review → request sent. Print files (STL, 3MF, OBJ, GLB) and a preview are exported in the browser and uploaded with the request.
+**Website** (`/`, `/scorpling`): a live 3D jewel in the hero that rebuilds from whatever the visitor types (metal swatches re-tint it in place, real diamond glints follow the stones), four promises (pay only after approving, every price checked by a manager, secure payment or real millimetres, tracking), a scroll story that takes the same piece through design → resin print → cast → finish, a piece gallery, a live itemised estimate of the piece on screen worked out with the same calculation as quotes, the two houses, questions, and a closing prompt. Every prompt opens the studio with the sentence carried over. Headline, introductions, questions, contact details, address and the estimate switch are in *Pricing & content → Website text / Questions*.
+
+**Scorpling** uses its winged-scorpion logo (`apps/web/src/assets/brand`) in gold and ice foil, Bebas Neue poster type, a gold ticker and black-on-white controls; Clelia & Co. stays in Bodoni and wine. Both are light only.
+
+**Design studio** (`/studio`, `/scorpling/studio`), two steps:
+1. *Design* — the 3D view stays pinned at the top on phones with five tabs under it (Idea, Metal, Stone, Size, Style); on desktop everything sits beside the view. Pick a piece, describe it, choose metal and stone (weight shown per metal), adjust real-millimetre sizes with sliders and ± buttons, compare three takes, optional AI concept images, “See it at real size” (AR). The draft is kept on the device.
+2. *Your details* — name, mobile, optional email, PIN code (fills city and state), address, notes. Then the reference number with WhatsApp and copy-link shortcuts.
+
+Print files (STL, 3MF, OBJ, GLB) and a preview are exported in the browser from a clean, unposed build and uploaded with the request.
+
+Piece images in `apps/web/public/pieces` are rendered with the site's own 3D stage: `npm run render:pieces -w apps/web` (needs a Chromium; set `CHROMIUM_PATH`).
 
 **Tracking** (`/track/:ref?t=token`): status timeline, itemised quote once approved, accept / decline, pay advance or full via Razorpay, pay balance later.
 

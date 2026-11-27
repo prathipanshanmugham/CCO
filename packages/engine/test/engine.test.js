@@ -116,6 +116,8 @@ test('interpretPrompt keyword rules', () => {
   assert.equal(interpretPrompt('fully iced cuban 12mm 22 inch', 'cuban-chain').params.width, 12);
   assert.ok(Math.abs(interpretPrompt('fully iced cuban 12mm 22 inch', 'cuban-chain').params.length - 560) <= 10);
   assert.equal(interpretPrompt('cuban link chain', 'chain').suggestedPieceType, 'cuban-chain');
+  assert.equal(interpretPrompt('12 mm cuban bracelet, fully iced', 'cuban-chain').params.length, 200);
+  assert.ok(Math.abs(interpretPrompt('9 inch cuban bracelet', 'cuban-chain').params.length - 229) <= 10);
   assert.equal(interpretPrompt('rope chain 3mm', 'chain').params.style, 'rope');
   assert.equal(interpretPrompt('rope chain 3mm', 'chain').params.gauge, 3);
   assert.equal(interpretPrompt('iced out grillz 8 teeth', 'grillz').params.style, 'pave');

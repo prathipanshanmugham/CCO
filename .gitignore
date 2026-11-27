@@ -5,3 +5,4 @@ dist
 apps/api/storage
 deploy/.env
 deploy/backups
+apps/web/dist-preview

@@ -30,15 +30,30 @@ export const DEFAULT_SETTINGS = {
     quoteValidDays: 7,
     scorplingSurchargePercent: 0,
   },
+  // Text shown on the public website and studio. The web app carries the same defaults as a fallback.
   content: {
+    heroTitle: 'Describe it, and watch it take shape.',
+    heroIntro: 'Write the ring, pendant or bangle you have in mind. It appears in 3D at real size as you type, and our craftsmen make it in gold, platinum or silver.',
+    scorplingTitle: 'Ice it your way.',
+    scorplingIntro: 'Describe a cuban chain, a grill or a pavé ring. See every stone in 3D before anything is set.',
     studioTitle: 'Design your own piece',
     studioIntro: 'Describe the jewellery you have in mind. We turn it into a 3D design you can see, size and price before anything is made.',
-    scorplingIntro: 'Iced-out, stone-set and bold. Design it, see it in 3D, wear it.',
     leadTimeDays: '14–21',
     supportPhone: '',
     supportEmail: 'hello@cleliaandco.com',
     whatsapp: '',
+    instagram: '',
+    address: '',
     termsNote: 'Prices depend on the live metal rate on the day of confirmation. The advance is adjusted in the final invoice.',
+    showEstimate: true,   // live estimate of the piece on the home page, from the rates below
+    faq: [
+      { q: 'Is the 3D model what I will receive?', a: 'Yes. The 3D model is what we make, at the size and weight shown. Concept images are only there to help you picture the finish. Our designers refine the model for strength, comfort and stone setting before it is printed.' },
+      { q: 'How is the price worked out?', a: 'Metal by weight at the day’s rate, plus wastage, making, stones, design, 3D printing and casting, and 3% GST. Every quote is itemised and approved by a manager before you see it.' },
+      { q: 'How long does it take?', a: 'Usually 14–21 days after your advance is paid. We confirm the date with your quote.' },
+      { q: 'How do I pay?', a: 'When you accept your quote you pay an advance online by UPI, card or net banking. The balance is due when your piece is ready.' },
+      { q: 'Can I change the design after sending it?', a: 'Yes. Message us with your reference number and we will revise it before your quote is approved.' },
+      { q: 'What do I need to see it at real size?', a: 'A phone with a camera. In the studio, tap “See it at real size” and point your phone at a table.' },
+    ],
   },
   ai: {
     mode: 'live',          // live | paused
@@ -66,12 +81,31 @@ export async function setSetting(key, value) {
   return merged;
 }
 
+// Texts that were defaults in earlier versions. If a server still has one unedited, it gets the current default.
+const RETIRED_TEXT = {
+  scorplingIntro: ['Iced-out, stone-set and bold. Design it, see it in 3D, wear it.'],
+};
+
 export async function ensureDefaults() {
   for (const key of Object.keys(DEFAULT_SETTINGS)) {
     await query('INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING', [key, JSON.stringify(DEFAULT_SETTINGS[key])]);
   }
+  const row = await one('SELECT value FROM settings WHERE key = $1', ['content']);
+  if (row) {
+    const value = { ...row.value };
+    let changed = false;
+    for (const [k, olds] of Object.entries(RETIRED_TEXT)) {
+      if (olds.includes(value[k])) { value[k] = DEFAULT_SETTINGS.content[k]; changed = true; }
+    }
+    if (changed) { await query('UPDATE settings SET value = $2 WHERE key = $1', ['content', JSON.stringify(value)]); cache.delete('content'); }
+  }
 }
 
+const PUBLIC_PRICING = ['metalRates', 'wastagePercent', 'makingPerGram', 'makingMinimum', 'designFee', 'printAndCasting', 'gstPercent', 'stoneRates', 'scorplingSurchargePercent', 'advancePercent'];
+
 export function publicContent(content, pricing) {
-  return { ...content, gstPercent: pricing.gstPercent, advancePercent: pricing.advancePercent, metals: Object.keys(pricing.metalRates) };
+  const out = { ...content, gstPercent: pricing.gstPercent, advancePercent: pricing.advancePercent, metals: Object.keys(pricing.metalRates) };
+  // The same figures every itemised quote shows, so the home page can estimate the piece on screen.
+  if (content.showEstimate !== false) out.pricing = Object.fromEntries(PUBLIC_PRICING.map((k) => [k, pricing[k]]));
+  return out;
 }

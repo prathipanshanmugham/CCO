@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { api } from '../lib/api.js';
 import { useApi } from '../lib/useApi.js';
-import { Viewer3D } from '../components/Viewer3D.jsx';
+import { JewelCanvas } from '../components/JewelCanvas.jsx';
 import { StatusBadge, ErrorBox, Icon, Modal, Field, PriceTable, Timeline, Lightbox, useToast } from '../components/ui.jsx';
 import { inr, rupees, date, dateTime, grams, title, metalLabel } from '../lib/format.js';
 
@@ -40,8 +40,12 @@ export default function QuoteDetail() {
   return (
     <div className="stack">
       <div className="page-head">
-        <div><Link to="/staff/quotes" className="hint" style={{ textDecoration: 'none' }}>← Quotes</Link><div className="row" style={{ gap: 12 }}><h1 className="mono" style={{ fontSize: 30 }}>{q.ref}</h1><StatusBadge status={q.status} />{q.brand === 'SCORPLING' && <span className="badge plain">Scorpling</span>}</div><span className="hint">Requested {dateTime(q.createdAt)} · {q.assignedTo ? `assigned to ${q.assignedTo.name}` : 'unassigned'}{q.preparedBy ? ` · priced by ${q.preparedBy.name}` : ''}{q.approvedBy ? ` · approved by ${q.approvedBy.name}` : ''}</span></div>
-        <div className="row">{data.actions.map((a) => <button key={a} type="button" className={`btn btn-sm ${ACTION_META[a]?.tone || 'btn-secondary'}`} disabled={busy} onClick={() => doAction(a)}>{ACTION_META[a]?.label || a}</button>)}</div>
+        <div className="stack-sm" style={{ minWidth: 0 }}>
+          <Link to="/staff/quotes" className="btn btn-ghost btn-sm" style={{ justifySelf: 'start', marginLeft: -10 }}><Icon name="left" size={16} /> Quotes</Link>
+          <div className="row" style={{ gap: 10 }}><h1 className="ref" style={{ fontFamily: 'var(--font-body)', fontWeight: 500 }}>{q.ref}</h1><StatusBadge status={q.status} />{q.brand === 'SCORPLING' && <span className="badge plain tone-new">Scorpling</span>}</div>
+          <span className="hint">Requested {dateTime(q.createdAt)}. {q.assignedTo ? `Assigned to ${q.assignedTo.name}.` : 'Not assigned yet.'}{q.preparedBy ? ` Priced by ${q.preparedBy.name}.` : ''}{q.approvedBy ? ` Approved by ${q.approvedBy.name}.` : ''}</span>
+        </div>
+        <div className="detail-actions">{data.actions.map((a) => <button key={a} type="button" className={`btn btn-sm ${ACTION_META[a]?.tone || 'btn-secondary'}`} disabled={busy} onClick={() => doAction(a)}>{ACTION_META[a]?.label || a}</button>)}</div>
       </div>
       {q.status === 'PENDING_APPROVAL' && can('quotes.approve') && q.preparedBy?.id === user.id && user.role !== 'ADMIN' && <div className="banner warn"><span><Icon name="warn" size={16} /> You prepared this price, so another manager must approve it.</span></div>}
       {q.status === 'CHANGES_REQUESTED' && <div className="banner warn"><span><Icon name="warn" size={16} /> Sent back: {q.timeline?.slice().reverse().find((t) => t.status === 'CHANGES_REQUESTED')?.note}</span></div>}
@@ -49,9 +53,10 @@ export default function QuoteDetail() {
       <div className="detail-layout">
         <div className="stack">
           <div className="panel stack">
-            <div className="row between"><h3>{title(d.pieceType)} · {metalLabel(d.metal)}</h3><div className="row">{d.modelFiles?.map((f) => <a key={f.ext} className="btn btn-secondary btn-sm" href={f.url.replace('/api/files/', '/api/staff/files/')} download><Icon name="download" size={14} /> {f.ext.slice(1).toUpperCase()}</a>)}</div></div>
-            <div className="grid-2" style={{ gridTemplateColumns: 'minmax(0,1.1fr) minmax(0,1fr)' }}>
-              <ModelView glbUrl={glb?.url} previewPath={d.previewPath} />
+            <div className="row between"><h3>{title(d.pieceType)}, {metalLabel(d.metal)}</h3></div>
+            <div className="files-row" aria-label="Print files">{d.modelFiles?.map((f) => <a key={f.ext} className="btn btn-secondary btn-sm" href={f.url.replace('/api/files/', '/api/staff/files/')} download><Icon name="download" size={16} /> {f.ext.slice(1).toUpperCase()}</a>)}</div>
+            <div className="detail-media">
+              <ModelView glbUrl={glb?.url} previewPath={d.previewPath} pieceType={d.pieceType} />
               <div className="stack-sm">
                 <p style={{ color: 'var(--ink-2)' }}>{d.summary}</p>
                 <dl className="kv">
@@ -59,7 +64,7 @@ export default function QuoteDetail() {
                   <dt>Weight</dt><dd>{grams(d.weightG)} <span className="hint">(from 3D volume {d.volumeMm3 ? `${Math.round(d.volumeMm3)} mm³` : ''})</span></dd>
                   <dt>Size</dt><dd>{d.dimensions ? `${d.dimensions.widthMm?.toFixed(1)} × ${d.dimensions.heightMm?.toFixed(1)} × ${d.dimensions.depthMm?.toFixed(1)} mm` : '—'}</dd>
                   <dt>Stone</dt><dd>{d.stone && d.stone !== 'none' ? title(d.stone) : 'None'}</dd>
-                  <dt>Options</dt><dd className="hint">{Object.entries(d.params || {}).map(([k, v]) => `${title(k)}: ${v}`).join(' · ') || '—'}</dd>
+                  <dt>Options</dt><dd className="hint">{Object.entries(d.params || {}).map(([k, v]) => `${title(k)}: ${v}`).join(', ') || '—'}</dd>
                 </dl>
                 {d.refImages?.length > 0 && <div><span className="hint">Customer's references</span><div className="refs" style={{ marginTop: 4 }}>{d.refImages.map((r) => <img key={r.url} src={r.url} alt="" onClick={() => setLightbox(r.url)} style={{ cursor: 'zoom-in' }} />)}</div></div>}
               </div>
@@ -71,7 +76,7 @@ export default function QuoteDetail() {
 
           <div className="panel stack">
             <h3>Internal notes</h3>
-            <div className="notes">{(q.staffNotes || []).map((n, i) => <div key={i} className="note">{n.text}<small>{n.by} · {dateTime(n.at)}</small></div>)}{!q.staffNotes?.length && <p className="hint">No notes yet.</p>}</div>
+            <div className="notes">{(q.staffNotes || []).map((n, i) => <div key={i} className="note">{n.text}<small>{n.by}, {dateTime(n.at)}</small></div>)}{!q.staffNotes?.length && <p className="hint">No notes yet.</p>}</div>
             {can('quotes.work') && <NoteForm onAdd={(text) => run(() => api.post(`/api/staff/quotes/${q.id}/notes`, { text }))} />}
           </div>
         </div>
@@ -79,13 +84,13 @@ export default function QuoteDetail() {
         <aside className="stack">
           <div className="panel stack">
             <h4>Customer</h4>
-            <dl className="kv"><dt>Name</dt><dd>{q.customerName}</dd><dt>Mobile</dt><dd><a href={`tel:${q.phone}`}>{q.phone}</a> · <a href={`https://wa.me/91${q.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${q.customerName.split(' ')[0]}, this is ${q.brand === 'SCORPLING' ? 'Scorpling' : 'Clelia & Co.'} about your request ${q.ref}.`)}`} target="_blank" rel="noreferrer">WhatsApp</a></dd>{q.email && <><dt>Email</dt><dd><a href={`mailto:${q.email}`}>{q.email}</a></dd></>}<dt>Address</dt><dd>{q.address1}{q.address2 ? `, ${q.address2}` : ''}<br />{q.city}, {q.state} – {q.pincode}</dd>{q.customerNotes && <><dt>Notes</dt><dd>{q.customerNotes}</dd></>}</dl>
+            <dl className="kv"><dt>Name</dt><dd>{q.customerName}</dd><dt>Mobile</dt><dd className="row" style={{ gap: 14 }}><a href={`tel:${q.phone}`}>{q.phone}</a><a href={`https://wa.me/91${q.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${q.customerName.split(' ')[0]}, this is ${q.brand === 'SCORPLING' ? 'Scorpling' : 'Clelia & Co.'} about your request ${q.ref}.`)}`} target="_blank" rel="noreferrer">WhatsApp</a></dd>{q.email && <><dt>Email</dt><dd><a href={`mailto:${q.email}`}>{q.email}</a></dd></>}<dt>Address</dt><dd>{q.address1}{q.address2 ? `, ${q.address2}` : ''}<br />{q.city}, {q.state} {q.pincode}</dd>{q.customerNotes && <><dt>Notes</dt><dd>{q.customerNotes}</dd></>}</dl>
             <a className="btn btn-secondary btn-sm" href={`/track/${q.ref}?t=${q.trackToken}`} target="_blank" rel="noreferrer"><Icon name="eye" size={14} /> View as customer</a>
           </div>
           {can('quotes.approve') && <AssignBox q={q} onChange={(r) => setData({ ...data, ...r })} />}
           <div className="panel stack">
             <div className="row between"><h4>Payments</h4>{data.pay?.total > 0 && <span className="hint">{inr(data.pay.paid)} of {inr(data.pay.total)}</span>}</div>
-            {q.payments?.length ? q.payments.map((p) => <div key={p.id} className="row between" style={{ fontSize: 14 }}><span>{title(p.kind)} · <span className={`badge plain ${p.status === 'PAID' ? 'tone-ok' : p.status === 'FAILED' ? 'tone-bad' : ''}`}>{p.status.toLowerCase()}</span></span><span className="mono">{inr(p.amount)}</span><span className="hint" style={{ width: '100%' }}>{p.method || (p.razorpayOrderId.startsWith('manual') ? 'recorded manually' : 'Razorpay')} · {dateTime(p.paidAt || p.createdAt)}</span></div>) : <p className="hint">No payments yet.</p>}
+            {q.payments?.length ? q.payments.map((p) => <div key={p.id} className="row between" style={{ fontSize: 14 }}><span>{title(p.kind)} <span className={`badge plain ${p.status === 'PAID' ? 'tone-ok' : p.status === 'FAILED' ? 'tone-bad' : ''}`}>{p.status.toLowerCase()}</span></span><strong style={{ fontWeight: 500 }}>{inr(p.amount)}</strong><span className="hint" style={{ width: '100%' }}>{p.method || (p.razorpayOrderId.startsWith('manual') ? 'Recorded manually' : 'Razorpay')}, {dateTime(p.paidAt || p.createdAt)}</span></div>) : <p className="hint">No payments yet.</p>}
             {data.pay?.due > 0 && can('quotes.approve') && ['QUOTED', 'ACCEPTED', 'IN_PRODUCTION', 'READY', 'SHIPPED'].includes(q.status) && <button type="button" className="btn btn-secondary btn-sm" onClick={() => setModal('manual')}><Icon name="rupee" size={14} /> Record cash / UPI payment</button>}
           </div>
           <div className="panel stack"><h4>Timeline</h4><Timeline items={q.timeline} current={q.status} /></div>
@@ -104,16 +109,21 @@ export default function QuoteDetail() {
   );
 }
 
-function ModelView({ glbUrl, previewPath }) {
+function ModelView({ glbUrl, previewPath, pieceType }) {
   const [obj, setObj] = useState(null); const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (!glbUrl) return;
+    if (!glbUrl) return undefined;
     let dead = false;
-    new GLTFLoader().load(glbUrl, (g) => { g.scene.scale.setScalar(1000); /* GLB is in metres; viewer works in mm */ if (!dead) setObj(g.scene); }, undefined, () => setFailed(true));
+    new GLTFLoader().load(glbUrl, (g) => {
+      // The GLB is in metres for AR; the viewer works in millimetres.
+      g.scene.scale.setScalar(1000);
+      const holder = new THREE.Group(); holder.add(g.scene);
+      if (!dead) setObj(holder);
+    }, undefined, () => setFailed(true));
     return () => { dead = true; };
   }, [glbUrl]);
-  if (!glbUrl || failed) return previewPath ? <img src={previewPath} alt="" style={{ borderRadius: 14, border: '1px solid var(--line)', width: '100%' }} /> : <div className="viewer"><div className="loading">No 3D file</div></div>;
-  return <Viewer3D object={obj} autoRotate={false} style={{ aspectRatio: '1' }}>{!obj && <div className="loading"><span className="spin" /></div>}</Viewer3D>;
+  if (!glbUrl || failed) return previewPath ? <img className="model-view" src={previewPath} alt="Design preview" style={{ objectFit: 'contain' }} /> : <div className="model-view empty">No 3D file</div>;
+  return <JewelCanvas object={obj} pieceType={pieceType} mode="inspect" autoRotate={false} light={false} className="model-view" label="3D model from the customer" />;
 }
 
 function PricingPanel({ data, canPrice, onSaved }) {
@@ -135,14 +145,14 @@ function PricingPanel({ data, canPrice, onSaved }) {
   const save = async () => { setBusy(true); try { onSaved(await api.post(`/api/staff/quotes/${q.id}/price`, body)); } catch (e) { alert(e.message); } finally { setBusy(false); } };
   const num = (k, extra = {}) => <input className="input" type="number" inputMode="decimal" value={ov[k]} onChange={(e) => setOv({ ...ov, [k]: e.target.value })} {...extra} />;
   if (!canPrice) return (
-    <div className="panel stack"><div className="row between"><h3>Price</h3>{q.validUntil && <span className="hint">Valid until {date(q.validUntil)} · advance {q.advancePercent}%</span>}</div>{saved ? <PriceTable breakdown={saved} /> : <p className="hint">Not priced yet.</p>}</div>
+    <div className="panel stack"><div className="row between"><h3>Price</h3>{q.validUntil && <span className="hint">Valid until {date(q.validUntil)}, {q.advancePercent}% advance</span>}</div>{saved ? <PriceTable breakdown={saved} /> : <p className="hint">Not priced yet.</p>}</div>
   );
   return (
     <div className="panel stack">
       <div className="row between"><h3>Price this piece</h3><span className="hint">Rates default to Pricing &amp; content; adjust here for this quote only.</span></div>
       <div className="form-grid">
         <Field id="w" label="Metal weight (g)" hint={`3D estimate ${grams(d.weightG)}. Add for sprues/finish if needed.`}>{num('weightG', { step: 0.01, min: 0 })}</Field>
-        <Field id="r" label={`Rate ₹/g · ${metalLabel(d.metal)}`}>{num('metalRate', { step: 1, min: 0 })}</Field>
+        <Field id="r" label={`${metalLabel(d.metal)} rate, ₹ per gram`}>{num('metalRate', { step: 1, min: 0 })}</Field>
         <Field id="wa" label="Wastage %">{num('wastagePercent', { step: 0.5, min: 0, max: 40 })}</Field>
         <Field id="m" label="Making ₹/g">{num('makingPerGram', { step: 10, min: 0 })}</Field>
         <Field id="df" label="Design fee ₹">{num('designFee', { step: 100, min: 0 })}</Field>
@@ -152,15 +162,19 @@ function PricingPanel({ data, canPrice, onSaved }) {
       </div>
       <div className="stack-sm">
         <div className="row between"><label style={{ fontSize: 13.5, fontWeight: 500, color: 'var(--ink-2)' }}>Stones</label><button type="button" className="btn btn-ghost btn-sm" onClick={() => setStones([...stones, { type: 'cz', size: 'small', count: 1, unitPrice: defaults.stoneRates.cz.small }])}><Icon name="plus" size={14} /> Add row</button></div>
+        <div className="stone-rows">
         {stones.map((s, i) => (
-          <div key={i} className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
-            <select className="select" value={s.type} onChange={(e) => setStones(stones.map((x, j) => (j === i ? { ...x, type: e.target.value, unitPrice: defaults.stoneRates[e.target.value]?.[x.size] } : x)))}>{STONE_TYPES.map((t) => <option key={t} value={t}>{title(t)}</option>)}</select>
-            <select className="select" style={{ width: 120 }} value={s.size} onChange={(e) => setStones(stones.map((x, j) => (j === i ? { ...x, size: e.target.value, unitPrice: defaults.stoneRates[x.type]?.[e.target.value] } : x)))}>{['small', 'medium', 'large'].map((z) => <option key={z} value={z}>{title(z)}</option>)}</select>
-            <input className="input" style={{ width: 80 }} type="number" min={0} value={s.count} onChange={(e) => setStones(stones.map((x, j) => (j === i ? { ...x, count: e.target.value } : x)))} aria-label="Count" />
-            <input className="input" style={{ width: 110 }} type="number" min={0} value={s.unitPrice ?? ''} placeholder="₹ each" onChange={(e) => setStones(stones.map((x, j) => (j === i ? { ...x, unitPrice: e.target.value } : x)))} aria-label="Unit price" />
-            <button type="button" className="icon-btn" onClick={() => setStones(stones.filter((_, j) => j !== i))} aria-label="Remove"><Icon name="trash" size={14} /></button>
+          <div key={i} className="stone-row">
+            <select className="select stone-type" aria-label="Stone type" value={s.type} onChange={(e) => setStones(stones.map((x, j) => (j === i ? { ...x, type: e.target.value, unitPrice: defaults.stoneRates[e.target.value]?.[x.size] } : x)))}>{STONE_TYPES.map((t) => <option key={t} value={t}>{title(t)}</option>)}</select>
+            <div className="stone-rest">
+              <label>Size<select className="select" value={s.size} onChange={(e) => setStones(stones.map((x, j) => (j === i ? { ...x, size: e.target.value, unitPrice: defaults.stoneRates[x.type]?.[e.target.value] } : x)))}>{['small', 'medium', 'large'].map((z) => <option key={z} value={z}>{title(z)}</option>)}</select></label>
+              <label>Count<input className="input" type="number" inputMode="numeric" min={0} value={s.count} onChange={(e) => setStones(stones.map((x, j) => (j === i ? { ...x, count: e.target.value } : x)))} /></label>
+              <label>₹ each<input className="input" type="number" inputMode="decimal" min={0} value={s.unitPrice ?? ''} onChange={(e) => setStones(stones.map((x, j) => (j === i ? { ...x, unitPrice: e.target.value } : x)))} /></label>
+            </div>
+            <button type="button" className="icon-btn stone-del" onClick={() => setStones(stones.filter((_, j) => j !== i))} aria-label={`Remove stone row ${i + 1}`}><Icon name="trash" size={16} /></button>
           </div>
         ))}
+        </div>
       </div>
       <div className="grid-2" style={{ alignItems: 'start' }}>
         <div>{preview ? <PriceTable breakdown={preview} /> : <p className="hint">Enter the weight to see the price.</p>}</div>
@@ -183,7 +197,7 @@ function AssignBox({ q, onChange }) {
   const { data: users } = useApi(() => api.get('/api/staff/users-lite'), []);
   return (
     <div className="panel stack"><h4>Assigned to</h4>
-      <select className="select" value={q.assignedTo?.id || ''} onChange={async (e) => onChange(await api.post(`/api/staff/quotes/${q.id}/assign`, { userId: e.target.value || null }))}><option value="">Unassigned</option>{(users || []).map((u) => <option key={u.id} value={u.id}>{u.name} · {title(u.role)}</option>)}</select>
+      <select className="select" value={q.assignedTo?.id || ''} onChange={async (e) => onChange(await api.post(`/api/staff/quotes/${q.id}/assign`, { userId: e.target.value || null }))}><option value="">Unassigned</option>{(users || []).map((u) => <option key={u.id} value={u.id}>{u.name} ({title(u.role)})</option>)}</select>
     </div>
   );
 }

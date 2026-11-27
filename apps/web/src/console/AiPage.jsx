@@ -30,14 +30,14 @@ export default function AiPage() {
 
   return (
     <div className="stack-lg">
-      <div className="page-head"><div><h1 style={{ fontSize: 32 }}>AI concept images</h1><span className="hint">Customers see photographic concepts of their description. Keys stay on the server; the browser only ever gets finished images.</span></div>
+      <div className="page-head"><div><h1>AI concept images</h1><span className="hint">Customers see photographic concepts of their description. Keys stay on the server; the browser only ever gets finished images.</span></div>
         <span className={`badge ${live ? 'tone-ok' : 'tone-bad'}`}>{live ? 'Live for customers' : 'Off for customers'}</span></div>
 
       <div className="stats">
-        <div className="stat-card"><span className="n" style={{ fontSize: 26 }}>{usd(usage.month.costUsd)}</span><span className="l">Spent this month · {usage.month.images} images</span></div>
-        <div className="stat-card"><span className="n" style={{ fontSize: 26 }}>{usd(usage.last30.costUsd)}</span><span className="l">Last 30 days · {usage.last30.calls} calls</span></div>
+        <div className="stat-card"><span className="n" style={{ fontSize: 26 }}>{usd(usage.month.costUsd)}</span><span className="l">Spent this month, {usage.month.images} images</span></div>
+        <div className="stat-card"><span className="n" style={{ fontSize: 26 }}>{usd(usage.last30.costUsd)}</span><span className="l">Last 30 days, {usage.last30.calls} calls</span></div>
         <div className="stat-card"><span className="n" style={{ fontSize: 26 }}>{usage.last30.images ? usd(usage.last30.costUsd / usage.last30.images) : '—'}</span><span className="l">Average per image</span></div>
-        <div className="stat-card"><span className="n" style={{ fontSize: 26 }}>{usage.last30.failures}</span><span className="l">Failed calls (30 d)</span></div>
+        <div className="stat-card"><span className="n" style={{ fontSize: 26 }}>{usage.last30.failures}</span><span className="l">Failed calls in 30 days</span></div>
       </div>
 
       <div className="grid-2">
@@ -47,9 +47,9 @@ export default function AiPage() {
               {p.configured ? <span className={`badge ${p.enabled ? 'tone-ok' : ''}`}>{p.enabled ? 'Enabled' : 'Disabled'}</span> : <span className="badge">Not set up</span>}</div>
             {p.configured ? (
               <>
-                <div className="row between" style={{ fontSize: 14 }}><span>Key ending <span className="mono">····{p.keyLast4}</span></span><span className="hint">{p.lastTestAt ? `Tested ${dateTime(p.lastTestAt)}: ${p.lastTestOk ? 'OK' : 'failed'}` : 'Not tested yet'}</span></div>
+                <div className="row between" style={{ fontSize: 14 }}><span>Key ending <strong style={{ fontWeight: 500 }}>…{p.keyLast4}</strong></span><span className="hint">{p.lastTestAt ? `Tested ${dateTime(p.lastTestAt)}: ${p.lastTestOk ? 'OK' : 'failed'}` : 'Not tested yet'}</span></div>
                 {p.lastTestOk === false && p.lastTestError && <p className="error">{p.lastTestError}</p>}
-                <Field id={`m-${p.provider}`} label="Model"><select id={`m-${p.provider}`} className="select" value={p.model} disabled={!manage} onChange={(e) => patch(p.provider, { model: e.target.value })}>{p.models.map((m) => <option key={m.id} value={m.id}>{m.label} · ≈{usd(m.costUsd)}/image</option>)}</select></Field>
+                <Field id={`m-${p.provider}`} label="Model"><select id={`m-${p.provider}`} className="select" value={p.model} disabled={!manage} onChange={(e) => patch(p.provider, { model: e.target.value })}>{p.models.map((m) => <option key={m.id} value={m.id}>{m.label}, about {usd(m.costUsd)} per image</option>)}</select></Field>
                 {manage && <Field id={`b-${p.provider}`} label="Monthly budget (USD, optional)" hint="Images stop for customers when this is reached; 3D designs keep working."><input id={`b-${p.provider}`} className="input" type="number" min={0} step={1} defaultValue={p.monthlyBudgetUsd ?? ''} onBlur={(e) => patch(p.provider, { monthlyBudgetUsd: e.target.value === '' ? null : Number(e.target.value) })} placeholder="No limit" /></Field>}
                 {manage && <div className="row">
                   <button type="button" className="btn btn-secondary btn-sm" onClick={() => test(p.provider)} disabled={testing === p.provider}>{testing === p.provider ? <><span className="spin" /> Testing…</> : <><Icon name="spark" size={14} /> Test image</>}</button>
@@ -74,8 +74,8 @@ export default function AiPage() {
       )}
 
       <div className="grid-2">
-        <div className="panel stack"><h4>By provider (30 days)</h4>{usage.byProvider.length ? <table className="list"><thead><tr><th>Provider</th><th>Model</th><th>Images</th><th>Cost</th></tr></thead><tbody>{usage.byProvider.map((b) => <tr key={b.provider + b.model}><td>{title(b.provider)}</td><td className="hint">{b.model}</td><td>{b.images}</td><td className="mono">{usd(b.costUsd)}</td></tr>)}</tbody></table> : <p className="hint">No usage yet.</p>}</div>
-        <div className="panel stack"><h4>Recent calls</h4><div className="stack-sm" style={{ maxHeight: 320, overflow: 'auto' }}>{usage.recent.map((u) => <div key={u.id} className="row between" style={{ fontSize: 13.5 }}><span><span className={`badge plain ${u.ok ? 'tone-ok' : 'tone-bad'}`}>{u.ok ? 'ok' : 'failed'}</span> {u.images} img · {u.model}</span><span className="hint">{usd(u.costUsd)} · {(u.ms / 1000).toFixed(1)} s · {dateTime(u.createdAt)}</span>{u.error && <span className="error" style={{ width: '100%' }}>{u.error}</span>}</div>)}{!usage.recent.length && <p className="hint">Nothing yet.</p>}</div></div>
+        <div className="panel stack"><h4>By provider (30 days)</h4>{usage.byProvider.length ? <div className="table-wrap"><table className="list"><thead><tr><th>Provider</th><th>Model</th><th>Images</th><th>Cost</th></tr></thead><tbody>{usage.byProvider.map((b) => <tr key={b.provider + b.model}><td className="cell-lead">{title(b.provider)}</td><td data-label="Model" className="hint" style={{ overflowWrap: 'anywhere' }}>{b.model}</td><td data-label="Images">{b.images}</td><td data-label="Cost">{usd(b.costUsd)}</td></tr>)}</tbody></table></div> : <p className="hint">No usage yet.</p>}</div>
+        <div className="panel stack"><h4>Recent calls</h4><div className="stack-sm" style={{ maxHeight: 320, overflow: 'auto' }}>{usage.recent.map((u) => <div key={u.id} className="row between" style={{ fontSize: 13.5 }}><span style={{ minWidth: 0, overflowWrap: 'anywhere' }}><span className={`badge plain ${u.ok ? 'tone-ok' : 'tone-bad'}`}>{u.ok ? 'OK' : 'Failed'}</span> {u.images} {u.images === 1 ? 'image' : 'images'}, {u.model}</span><span className="hint">{usd(u.costUsd)}, {(u.ms / 1000).toFixed(1)} s, {dateTime(u.createdAt)}</span>{u.error && <span className="error" style={{ width: '100%' }}>{u.error}</span>}</div>)}{!usage.recent.length && <p className="hint">Nothing yet.</p>}</div></div>
       </div>
 
       {keyFor && <KeyModal provider={keyFor} onClose={() => setKeyFor(null)} onSaved={(r) => { apply(r); setKeyFor(null); toast('Key saved and encrypted'); }} />}
@@ -90,10 +90,10 @@ function KeyModal({ provider, onClose, onSaved }) {
     <Modal title={`${provider.label} API key`} onClose={onClose}>
       <form className="stack" onSubmit={submit}>
         <p className="hint">{provider.help} Paste the key here; it is encrypted at rest and only the last 4 characters are ever shown again.</p>
-        <Field id="k" label="API key"><div style={{ position: 'relative' }}><input id="k" className="input mono" style={{ paddingRight: 44 }} type={show ? 'text' : 'password'} autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} required /><button type="button" className="icon-btn" style={{ position: 'absolute', right: 4, top: 4, border: 0, width: 32, height: 32 }} onClick={() => setShow((v) => !v)} aria-label="Show"><Icon name={show ? 'eyeOff' : 'eye'} size={16} /></button></div></Field>
-        <Field id="mo" label="Model"><select id="mo" className="select" value={model} onChange={(e) => setModel(e.target.value)}>{provider.models.map((m) => <option key={m.id} value={m.id}>{m.label} · ≈{usd(m.costUsd)}/image</option>)}</select></Field>
+        <Field id="k" label="API key"><div style={{ position: 'relative' }}><input id="k" className="input" style={{ paddingRight: 48 }} type={show ? 'text' : 'password'} autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} required /><button type="button" className="icon-btn" style={{ position: 'absolute', right: 4, top: 4, border: 0, width: 32, height: 32 }} onClick={() => setShow((v) => !v)} aria-label="Show"><Icon name={show ? 'eyeOff' : 'eye'} size={16} /></button></div></Field>
+        <Field id="mo" label="Model"><select id="mo" className="select" value={model} onChange={(e) => setModel(e.target.value)}>{provider.models.map((m) => <option key={m.id} value={m.id}>{m.label}, about {usd(m.costUsd)} per image</option>)}</select></Field>
         {err && <p className="error">{err}</p>}
-        <div className="row" style={{ justifyContent: 'flex-end' }}><button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button><button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save key'}</button></div>
+        <div className="modal-foot"><button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button><button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save key'}</button></div>
       </form>
     </Modal>
   );

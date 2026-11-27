@@ -28,20 +28,21 @@ export function LoginPage() {
   return (
     <div className="login">
       <div className="login-card">
-        <div style={{ display: 'grid', justifyItems: 'center', gap: 10 }}><Brand stacked /><span className="eyebrow">Studio console</span></div>
+        <div style={{ display: 'grid', justifyItems: 'center', gap: 6 }}><Link to="/" aria-label="Clelia & Co. home"><Brand /></Link><span className="muted small">Staff console</span></div>
         <form className="panel stack" onSubmit={submit}>
-          <h2 style={{ fontSize: 24 }}>Sign in</h2>
+          <h1>Sign in</h1>
+          {__PREVIEW__ && <p className="banner preview-note"><span><Icon name="info" size={18} /> Preview: staff sign-in needs the server, so it’s off here. It works on design.cleliaandco.com.</span></p>}
           <Field id="email" label="Work email"><input id="email" className="input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></Field>
           <Field id="password" label="Password">
             <div style={{ position: 'relative' }}>
               <input id="password" className="input" style={{ paddingRight: 44 }} type={show ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-              <button type="button" className="icon-btn" style={{ position: 'absolute', right: 4, top: 4, border: 0, width: 32, height: 32 }} onClick={() => setShow((v) => !v)} aria-label={show ? 'Hide password' : 'Show password'}><Icon name={show ? 'eyeOff' : 'eye'} size={16} /></button>
+              <button type="button" className="icon-btn bare" style={{ position: 'absolute', right: 3, top: 3 }} onClick={() => setShow((v) => !v)} aria-label={show ? 'Hide password' : 'Show password'}><Icon name={show ? 'eyeOff' : 'eye'} size={18} /></button>
             </div>
           </Field>
-          {error && <p className="error">{error}</p>}
-          <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+          {error && <p className="error" role="alert">{error}</p>}
+          <button className="btn btn-primary btn-block btn-lg" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         </form>
-        <Link to="/" className="muted" style={{ textAlign: 'center', fontSize: 14 }}>← Back to the design studio</Link>
+        <Link to="/" className="btn btn-ghost" style={{ justifySelf: 'center' }}><Icon name="left" size={16} /> Back to the website</Link>
       </div>
     </div>
   );
@@ -60,21 +61,21 @@ export function ConsoleLayout() {
   return (
     <div className="console">
       <aside className="sidebar">
-        <Link to="/staff" style={{ textDecoration: 'none' }}><Brand stacked sub="Studio console" /></Link>
+        <Link to="/staff" style={{ textDecoration: 'none', display: 'grid', gap: 4 }}><Brand /><span className="muted small">Staff console</span></Link>
         <nav className="nav" aria-label="Console">
           {items.map((n) => <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => (isActive ? 'active' : '')}><Icon name={n.icon} /> {n.label}{n.badge && pending > 0 && <span className="count">{pending}</span>}</NavLink>)}
         </nav>
         <div className="sidebar-foot">
-          <Link to="/" className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }}><Icon name="spark" size={16} /> Open customer studio</Link>
+          <Link to="/" className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }}><Icon name="external" size={16} /> View the website</Link>
           <div className="me">
             <span className="avatar">{initials(user.name)}</span>
-            <div style={{ minWidth: 0, flex: 1 }}><div className="me-name">{user.name}</div><button type="button" className="hint" style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }} onClick={() => setPwOpen(true)}>{ROLE_LABEL[user.role]} · password</button></div>
+            <div style={{ minWidth: 0, flex: 1 }}><div className="me-name">{user.name}</div><button type="button" className="hint" style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }} onClick={() => setPwOpen(true)}>{ROLE_LABEL[user.role]}, change password</button></div>
             <button type="button" className="icon-btn" onClick={signOut} aria-label="Sign out" title="Sign out"><Icon name="logout" size={16} /></button>
           </div>
         </div>
       </aside>
       <div style={{ minWidth: 0 }}>
-        <div className="mobile-bar"><Brand /><div className="row"><span className="badge tone-accent plain">{ROLE_LABEL[user.role]}</span><button type="button" className="icon-btn" onClick={signOut} aria-label="Sign out"><Icon name="logout" size={16} /></button></div></div>
+        <div className="mobile-bar"><Link to="/staff" aria-label="Dashboard"><Brand /></Link><div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}><button type="button" className="badge tone-accent plain" style={{ border: 0, cursor: 'pointer', minHeight: 32 }} onClick={() => setPwOpen(true)}>{ROLE_LABEL[user.role]}</button><button type="button" className="icon-btn sm" onClick={signOut} aria-label="Sign out"><Icon name="logout" size={17} /></button></div></div>
         <nav className="mobile-nav">{items.map((n) => <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => (isActive ? 'active' : '')}>{n.label}{n.badge && pending > 0 ? ` (${pending})` : ''}</NavLink>)}</nav>
         <main className="work">
           {user.mustChangePw && <div className="banner warn" style={{ marginBottom: 18 }}><span><Icon name="lock" size={16} /> Please set your own password before you continue.</span><button type="button" className="btn btn-sm btn-primary" onClick={() => setPwOpen(true)}>Change password</button></div>}

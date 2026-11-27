@@ -1,0 +1,21 @@
+/* Customer tracking pages */
+.track-main { flex: 1; }
+.track-lookup { max-width: 560px; padding: 28px 0 72px; display: grid; gap: 22px; }
+.track { padding: 18px 0 72px; display: grid; gap: 16px; }
+.track-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.track-ref { font-family: var(--font-body); font-size: clamp(26px, 5vw, 38px); letter-spacing: 0.04em; font-weight: 500; font-variation-settings: normal; }
+.track-grid { display: grid; gap: 16px; }
+.track-grid h2 { font-size: 24px; }
+.track-grid h3 { font-size: 20px; }
+.track-piece { display: grid; gap: 16px; }
+.track-preview { padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: radial-gradient(circle, #ffffff, var(--bg-2)); cursor: zoom-in; overflow: hidden; aspect-ratio: 1; width: 100%; max-width: 220px; }
+.track-preview img { width: 100%; height: 100%; object-fit: contain; }
+.track-prompt { color: var(--ink-2); border-left: 2px solid var(--line-2); padding-left: 12px; }
+.track-concepts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.track-concepts button { padding: 0; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; aspect-ratio: 1; cursor: zoom-in; background: var(--bg-2); }
+.track-concepts img { width: 100%; height: 100%; object-fit: cover; }
+.track-paid { display: grid; gap: 6px; background: var(--bg-2); border-radius: var(--r); padding: 14px; }
+.track-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 560px) { .track-actions .btn { width: 100%; white-space: normal; text-align: center; } }
+@media (min-width: 640px) { .track-piece { grid-template-columns: 200px minmax(0, 1fr); align-items: start; } .track-concepts { grid-column: 1 / -1; } }
+@media (min-width: 980px) { .track-grid { grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; } }

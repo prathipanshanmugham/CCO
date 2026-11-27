@@ -63,13 +63,13 @@ Save, then run the script again:
 bash deploy/deploy.sh
 ```
 
-It builds the image (3–6 minutes the first time), starts the three containers, waits for the health check and installs the nightly backup. Open `https://design.cleliaandco.com`. The staff console is at `/staff/login`.
+It builds the image (3–6 minutes the first time), starts the three containers, waits for the health check and installs the nightly backup. Open `https://design.cleliaandco.com`. The staff console is behind **Staff login** at the bottom of every page (or go straight to `/staff/login`).
 
 ## 4. Sign in and set up
 
 1. **Change the admin password** (you are asked on first sign-in).
 2. **Users & roles** → add your staff and managers.
-3. **Pricing & content** → today's metal rates, stone prices, charges, support phone.
+3. **Pricing & content** → today's metal rates, stone prices and charges; **Website text** for the home page headline, phone, WhatsApp, Instagram and address; **Questions** for the FAQ on the home page.
 4. **AI images** → paste your OpenRouter (or OpenAI / Gemini) key, pick a model, click **Test image**. Set a monthly budget if you like. The key is encrypted with `APP_SECRET` and never leaves the server.
 
 ## 5. Razorpay
@@ -91,7 +91,7 @@ bash backup.sh                      # backup now (also runs nightly at 02:30)
 bash restore.sh backups/db-....sql.gz
 ```
 
-**Update to a new version:** `git pull` (or upload the new zip over the folder), then `bash deploy/deploy.sh`. Database migrations run automatically on start.
+**Update to a new version:** `git pull` (or upload the new zip over the folder), then `bash deploy/deploy.sh`. Database migrations run automatically on start. On a server shared with other sites (`deploy-shared.sh`), run `git pull` and then `bash deploy/deploy-shared.sh` instead; if you added your own compose override to join an existing Caddy network, include it with another `-f` when you rebuild.
 
 ## Embedding on the shop
 

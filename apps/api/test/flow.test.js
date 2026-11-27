@@ -118,3 +118,24 @@ test('users: admin only, cannot remove last admin', async () => {
   assert.equal(pw.status, 200);
   await api('POST', '/api/auth/change-password', { current: 'clelia1234', next: 'clelia123' }, 'admin');
 });
+
+test('website text: public content carries the home page and questions; admins edit it with validation', async () => {
+  const pub = await api('GET', '/api/content');
+  assert.equal(pub.status, 200);
+  assert.ok(pub.json.content.heroTitle, 'hero title present');
+  assert.ok(Array.isArray(pub.json.content.faq) && pub.json.content.faq.length >= 3, 'questions present');
+  assert.ok(pub.json.content.pricing?.metalRates?.['gold-18k'] > 0, 'rates for the live estimate');
+  const staffTry = await api('PUT', '/api/admin/settings/content', { heroTitle: 'x' }, 'staff');
+  assert.equal(staffTry.status, 403);
+  const bad = await api('PUT', '/api/admin/settings/content', { faq: [{ q: 'Only a question', a: '' }] }, 'admin');
+  assert.equal(bad.status, 400);
+  const current = (await api('GET', '/api/admin/settings', null, 'admin')).json.content;
+  const ok = await api('PUT', '/api/admin/settings/content', { ...current, heroTitle: 'Say it, see it.', faq: [{ q: 'Do you ship?', a: 'Across India, insured.' }] }, 'admin');
+  assert.equal(ok.status, 200);
+  const after = await api('GET', '/api/content');
+  assert.equal(after.json.content.heroTitle, 'Say it, see it.');
+  assert.equal(after.json.content.faq.length, 1);
+  await api('PUT', '/api/admin/settings/content', { ...current, showEstimate: false }, 'admin');
+  assert.equal((await api('GET', '/api/content')).json.content.pricing, undefined, 'estimate rates hidden when switched off');
+  await api('PUT', '/api/admin/settings/content', current, 'admin');
+});

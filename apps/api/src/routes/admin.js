@@ -57,6 +57,16 @@ router.put('/settings/:key', requirePerm('settings.edit'), wrap(async (req, res)
     for (const [m, r] of Object.entries(value.metalRates || {})) if (!(Number(r) >= 0)) throw badRequest(`Bad rate for ${m}`);
     if (value.gstPercent !== undefined && !(value.gstPercent >= 0 && value.gstPercent <= 28)) throw badRequest('GST must be 0–28%');
   }
+  if (key === 'content') {
+    const faq = z.array(z.object({ q: z.string().trim().min(1).max(200), a: z.string().trim().min(1).max(1500) })).max(24).optional();
+    const parsed = faq.safeParse(value.faq);
+    if (!parsed.success) throw badRequest('Each question needs a question and an answer (up to 24 questions).');
+    for (const [k, v] of Object.entries(value)) {
+      if (k === 'faq') continue;
+      if (v !== null && typeof v === 'object') throw badRequest(`${k} must be text`);
+      if (typeof v === 'string' && v.length > 2000) throw badRequest(`${k} is too long`);
+    }
+  }
   const saved = await setSetting(key, value);
   await audit(req.user.id, 'settings.update', 'setting', key);
   res.json(saved);

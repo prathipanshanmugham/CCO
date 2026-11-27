@@ -16,14 +16,15 @@ export const PIECE_TYPES = Object.freeze([
 
 /** Casting metals. `short` is the lower-case phrase used in sentences. */
 export const METALS = Object.freeze([
-  { id: 'gold-24k', label: '24K Yellow Gold', short: '24k yellow gold', densityGcm3: 19.3, color: '#E5B53A', roughness: 0.16, metalness: 1 },
-  { id: 'gold-22k', label: '22K Yellow Gold', short: '22k yellow gold', densityGcm3: 17.7, color: '#DDB141', roughness: 0.17, metalness: 1 },
-  { id: 'gold-18k', label: '18K Yellow Gold', short: '18k yellow gold', densityGcm3: 15.6, color: '#D4AF37', roughness: 0.18, metalness: 1 },
-  { id: 'gold-14k', label: '14K Yellow Gold', short: '14k yellow gold', densityGcm3: 13.5, color: '#CFB45F', roughness: 0.2, metalness: 1 },
-  { id: 'rose-gold-18k', label: '18K Rose Gold', short: '18k rose gold', densityGcm3: 15.1, color: '#E0A98F', roughness: 0.18, metalness: 1 },
-  { id: 'white-gold-18k', label: '18K White Gold', short: '18k white gold', densityGcm3: 15.9, color: '#E8E8E8', roughness: 0.14, metalness: 1 },
-  { id: 'silver-925', label: '925 Sterling Silver', short: 'sterling silver', densityGcm3: 10.4, color: '#E8E8E8', roughness: 0.2, metalness: 1 },
-  { id: 'platinum-950', label: 'Platinum 950', short: 'platinum', densityGcm3: 21.4, color: '#D8D8DC', roughness: 0.15, metalness: 1 },
+  // color: flat display colour (3MF, swatches). f0: physically based reflectance used for the 3D material.
+  { id: 'gold-24k', label: '24K Yellow Gold', short: '24k yellow gold', densityGcm3: 19.3, color: '#E5B53A', f0: '#F4C04F', roughness: 0.16, metalness: 1 },
+  { id: 'gold-22k', label: '22K Yellow Gold', short: '22k yellow gold', densityGcm3: 17.7, color: '#DDB141', f0: '#F2C561', roughness: 0.17, metalness: 1 },
+  { id: 'gold-18k', label: '18K Yellow Gold', short: '18k yellow gold', densityGcm3: 15.6, color: '#D4AF37', f0: '#F1CA72', roughness: 0.18, metalness: 1 },
+  { id: 'gold-14k', label: '14K Yellow Gold', short: '14k yellow gold', densityGcm3: 13.5, color: '#CFB45F', f0: '#ECD089', roughness: 0.2, metalness: 1 },
+  { id: 'rose-gold-18k', label: '18K Rose Gold', short: '18k rose gold', densityGcm3: 15.1, color: '#E0A98F', f0: '#F0B79E', roughness: 0.18, metalness: 1 },
+  { id: 'white-gold-18k', label: '18K White Gold', short: '18k white gold', densityGcm3: 15.9, color: '#E8E8E8', f0: '#ECEBE8', roughness: 0.14, metalness: 1 },
+  { id: 'silver-925', label: '925 Sterling Silver', short: 'sterling silver', densityGcm3: 10.4, color: '#E8E8E8', f0: '#F3F2F0', roughness: 0.2, metalness: 1 },
+  { id: 'platinum-950', label: 'Platinum 950', short: 'platinum', densityGcm3: 21.4, color: '#D8D8DC', f0: '#DCDBD8', roughness: 0.15, metalness: 1 },
 ].map(Object.freeze));
 
 /**

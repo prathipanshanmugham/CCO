@@ -1,0 +1,98 @@
+/* Clelia & Co. — design tokens. Light only: the page never switches to a dark theme.
+   VOICE    occasion, but a purchase: calm, exact, trustworthy
+   IDEA     a jeweller's bench: white light, hallmarks, an itemised docket
+   COLOUR   white ground, near-black ink, wine for the brand, real metal tones
+   TYPE     Bodoni Moda for display, Jost for text; Scorpling: Bebas Neue, like its logo
+   LAYOUT   the live jewel leads every first screen; sections run full width on hairlines */
+:root {
+  color-scheme: only light;
+
+  --bg: #ffffff;
+  --bg-2: #f6f5f6;          /* bench grey */
+  --bg-3: #efedef;
+  --surface: #ffffff;
+  --ink: #1d1519;
+  --ink-2: #4d4449;
+  --muted: #7d7378;
+  --line: #e9e5e8;          /* hairline */
+  --line-2: #d8d2d6;
+  --sand: #c4b2a1;          /* brand sand: gauges, ticks */
+  --sand-ink: #7a6552;
+
+  --wine: #660033;          /* brand wine */
+  --wine-2: #520029;
+  --wine-soft: #f6ecf1;
+  --steel: #4793af;
+  --steel-soft: #edf4f7;
+  --steel-ink: #2b6378;
+
+  --accent: var(--wine);
+  --accent-2: var(--wine-2);
+  --accent-ink: #ffffff;
+  --accent-soft: var(--wine-soft);
+
+  --ok: #2e7d57;   --ok-soft: #e9f4ee;
+  --warn: #8a5a00; --warn-soft: #fbf4e3;
+  --bad: #b3261e;  --bad-soft: #fcebe9;
+
+  /* Metal foils for marks and headlines */
+  --gold-foil: linear-gradient(112deg, #8a6417 0%, #d7ab43 16%, #fff0b8 30%, #c9962c 44%, #7c5813 58%, #e5bd57 72%, #fff5cc 84%, #b07f22 100%);
+  --ice-foil: linear-gradient(112deg, #5d6672 0%, #dfe4ea 16%, #ffffff 28%, #98a2ae 42%, #f3f5f8 58%, #6f7883 72%, #ffffff 86%, #a8b0ba 100%);
+
+  --font-display: 'Bodoni Moda Variable', 'Bodoni Moda', Didot, 'Bodoni 72', 'Times New Roman', serif;
+  --font-body: 'Jost Variable', 'Jost', 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-poster: 'Bebas Neue', 'Oswald', 'Arial Narrow', Impact, sans-serif;
+
+  --fs-xs: 13px;
+  --fs-sm: 14.5px;
+  --fs-base: 16.5px;
+  --fs-md: 18px;
+  --fs-lg: 21px;
+  --fs-xl: clamp(24px, 2.6vw, 30px);
+  --fs-2xl: clamp(30px, 4.2vw, 46px);
+  --fs-3xl: clamp(42px, 7vw, 92px);
+
+  /* Sharper corners read as precise, not playful */
+  --r-xs: 3px;
+  --r-sm: 6px;
+  --r: 10px;
+  --r-lg: 14px;
+  --r-btn: 6px;
+  --r-pill: 999px;
+
+  --lift: 0 1px 2px rgba(29, 21, 25, 0.05), 0 10px 24px -18px rgba(29, 21, 25, 0.28);
+  --lift-lg: 0 2px 4px rgba(29, 21, 25, 0.05), 0 24px 56px -28px rgba(29, 21, 25, 0.34);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --header-h: 64px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --maxw: 1240px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+/* Scorpling: black ink on bright white, gold and ice for the bling. Still light. */
+[data-brand='scorpling'] {
+  --bg: #ffffff;
+  --bg-2: #f4f4f5;
+  --bg-3: #ebebed;
+  --ink: #0b0b0c;
+  --ink-2: #3b3c40;
+  --muted: #74767c;
+  --line: #e7e7e9;
+  --line-2: #d3d4d8;
+  --sand: #b9a36b;
+  --sand-ink: #6b5a2c;
+  --accent: #0b0b0c;
+  --accent-2: #2a2a2e;
+  --accent-ink: #ffffff;
+  --accent-soft: #f3f1ea;
+  --gold: #c99a2e;
+  --font-display: var(--font-poster);
+  --r-sm: 4px;
+  --r: 6px;
+  --r-lg: 8px;
+  --r-btn: 3px;
+}
+
+@media (max-width: 760px) {
+  :root { --header-h: 58px; }
+}

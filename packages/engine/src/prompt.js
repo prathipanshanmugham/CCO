@@ -162,6 +162,8 @@ export function interpretPrompt(prompt, pieceType = 'ring') {
     if (pieceType !== 'cuban-chain') suggestedPieceType = 'cuban-chain';
     set('style', 'curb');
   }
+  if (pieceType === 'cuban-chain' && has(/\b(bracelet|wrist)\b/)) set('length', 200);
+  if (pieceType === 'cuban-chain' && has(/\banklet\b/)) set('length', 250);
 
   // ---- grillz ---------------------------------------------------------------
   if (has(/\bopen[- ]?face\b|\bwindow\b/)) { set('style', 'open-face'); tags.add('open-face'); }

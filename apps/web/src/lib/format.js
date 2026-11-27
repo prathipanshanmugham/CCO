@@ -11,7 +11,11 @@ export const ago = (d) => {
   return `${Math.floor(s / 86400)} d ago`;
 };
 export const grams = (g) => (g == null ? '—' : `${Number(g).toFixed(2)} g`);
-export const title = (s) => String(s || '').replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+export const title = (s) => {
+  let t = String(s || '');
+  if (/[A-Z]/.test(t) && t === t.toUpperCase()) t = t.toLowerCase(); // ADMIN, IN_PRODUCTION → readable words
+  return t.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+};
 export const metalLabel = (m) => title(m).replace(/(\d+)k/i, '$1K');
 export const usd = (v) => '$' + Number(v || 0).toFixed(2);
 
